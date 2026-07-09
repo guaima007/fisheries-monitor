@@ -1,0 +1,38 @@
+version: 1.0.0
+# Board peripherals for Waveshare ESP32-S3 Touch LCD 2.8 V2.
+# LCD and touch pins are taken from the local schematic:
+#   LCD_SCK=GPIO40, LCD_MOSI=GPIO45, LCD_MISO=GPIO46
+#   TP_SDA=GPIO1, TP_SCL=GPIO3, LCD_BL=GPIO5
+peripherals:
+  - name: spi_display
+    type: spi
+    version: default
+    config:
+      spi_bus_config:
+        spi_port: SPI3_HOST
+        mosi_io_num: 45
+        miso_io_num: 46
+        sclk_io_num: 40
+        quadwp_io_num: -1
+        quadhd_io_num: -1
+        max_transfer_sz: 153600
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    version: default
+    config:
+      port: 1
+      pins:
+        sda: 1
+        scl: 3
+
+  - name: ledc_backlight
+    type: ledc
+    role: none
+    version: default
+    config:
+      gpio_num: 5
+      freq_hz: 5000
+      duty: 0
+      duty_resolution: LEDC_TIMER_10_BIT

@@ -1,0 +1,272 @@
+page {
+  min-height: 100vh;
+  background: #07131d;
+  color: #eaf6ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 64rpx 28rpx 36rpx;
+  background:
+    linear-gradient(180deg, rgba(14, 43, 64, 0.96), rgba(7, 19, 29, 1) 360rpx),
+    #07131d;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.eyebrow {
+  display: block;
+  color: #5eead4;
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.title {
+  display: block;
+  margin-top: 6rpx;
+  color: #ffffff;
+  font-size: 48rpx;
+  font-weight: 800;
+}
+
+.conn {
+  min-width: 168rpx;
+  height: 64rpx;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 800;
+  border: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+
+.conn.ok {
+  background: rgba(21, 211, 181, 0.14);
+  color: #5eead4;
+}
+
+.conn.bad {
+  background: rgba(255, 95, 109, 0.12);
+  color: #ff9aa6;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  color: #8fb0c6;
+  font-size: 23rpx;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18rpx;
+  margin-bottom: 18rpx;
+}
+
+.card {
+  box-sizing: border-box;
+  border: 1rpx solid rgba(76, 180, 232, 0.32);
+  border-radius: 8rpx;
+  background: rgba(9, 31, 47, 0.92);
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.22);
+}
+
+.metric {
+  min-height: 198rpx;
+  padding: 24rpx;
+}
+
+.label {
+  display: block;
+  color: #a8c4d8;
+  font-size: 24rpx;
+  font-weight: 650;
+}
+
+.value-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 20rpx;
+}
+
+.value {
+  color: #ffffff;
+  font-size: 58rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.unit {
+  margin-left: 8rpx;
+  color: #8fb0c6;
+  font-size: 24rpx;
+}
+
+.hint {
+  display: block;
+  margin-top: 18rpx;
+  color: #7fa1b8;
+  font-size: 22rpx;
+}
+
+.state {
+  display: block;
+  margin-top: 22rpx;
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.good-text {
+  color: #67f08a;
+}
+
+.alarm-text {
+  color: #ff6b6b;
+}
+
+.control-card,
+.alarm-card,
+.ai-card,
+.system-card {
+  padding: 26rpx;
+  margin-bottom: 18rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.section-note {
+  max-width: 330rpx;
+  color: #7fa1b8;
+  font-size: 22rpx;
+  text-align: right;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 96rpx;
+}
+
+.control-name {
+  display: block;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 750;
+}
+
+.control-sub {
+  display: block;
+  margin-top: 8rpx;
+  color: #8fb0c6;
+  font-size: 23rpx;
+}
+
+.divider {
+  height: 1rpx;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 10rpx 0;
+}
+
+.mode-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.mode-btn {
+  height: 76rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid rgba(90, 163, 255, 0.45);
+  background: rgba(12, 44, 69, 0.95);
+  color: #cce9ff;
+  font-size: 26rpx;
+  font-weight: 800;
+  line-height: 76rpx;
+}
+
+.mode-btn::after {
+  border: none;
+}
+
+.mode-btn.active {
+  background: #0971c7;
+  color: #ffffff;
+  box-shadow: 0 0 22rpx rgba(51, 163, 255, 0.34);
+}
+
+.alarm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 22rpx;
+}
+
+.tag {
+  min-width: 138rpx;
+  height: 54rpx;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.tag.normal {
+  background: rgba(103, 240, 138, 0.12);
+  color: #67f08a;
+}
+
+.tag.danger {
+  background: rgba(255, 107, 107, 0.14);
+  color: #ff9aa6;
+}
+
+.log-line {
+  display: block;
+  color: #b6cad7;
+  font-size: 24rpx;
+  line-height: 1.55;
+  word-break: break-all;
+}
+
+.ai-text {
+  display: block;
+  min-height: 72rpx;
+  color: #dff7ff;
+  font-size: 27rpx;
+  line-height: 1.5;
+}
+
+.system-card {
+  display: flex;
+  justify-content: space-between;
+  color: #8fb0c6;
+  font-size: 23rpx;
+}

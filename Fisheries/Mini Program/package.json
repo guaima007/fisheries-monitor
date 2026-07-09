@@ -1,0 +1,12 @@
+{
+  "name": "fishery-mini-program",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WeChat Mini Program for the ESP32-S3 fishery monitor.",
+  "scripts": {
+    "postinstall": "node scripts/patch-miniprogram-mqtt.js"
+  },
+  "dependencies": {
+    "miniprogram-mqtt": "^1.0.2"
+  }
+}

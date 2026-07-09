@@ -1,0 +1,47 @@
+﻿MODEL:
+  WEIGHT: '../Fisheries/cloud_adapter/models/fish3_best.pt'
+  CONF: 0.4
+  IMGSIZE: 640
+
+UI:
+  background: './icon/background.jpg'
+  zhutu2: './icon/zhutu2.png'
+  title: '智慧循环水养殖三鱼识别系统'
+  label_title: '智慧循环水养殖三鱼识别系统'
+  label_title_color: "255, 255, 255"
+  start_button_bg: "9,107,180"
+  start_button_font: "255,255,255"
+  export_button_bg: "9,107,180"
+  export_button_font: "255,255,255"
+  padvalue: [128, 188, 214]
+  column_color: [0, 0, 0]
+  label_control_color: "128,188,214,100"
+  label_img_color: "128,188,214,100"
+  column_widths: [50, 220, 120, 200, 80, 80, 140]
+  table_widget_info_styles:
+    header_background_color: "14,114,146"
+    header_color: "112,63,46"
+    background_color: "197,190,172"
+    item_hover_background_color: "14,114,146"
+
+CONFIG:
+  camera_num: 0
+  camera_url: 'http://127.0.0.1:8888/stream.mjpg'
+  show_camera: true
+  draw_chinese: true
+  chinese_name:
+    fish_black: '黑鱼'
+    fish_red_white: '红白鱼'
+    fish_yellow: '黄鱼'
+    无目标: '无目标'
+
+MQTT:
+  enabled: true
+  host: 'v37f3096.ala.cn-hangzhou.emqxsl.cn'
+  port: 8883
+  username: 'fishery'
+  password: 'CHANGE_ME'
+  tls: true
+  prefix: 'fisheries/fishery-001'
+  event_cooldown_sec: 8
+

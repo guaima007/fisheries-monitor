@@ -1,0 +1,11 @@
+easydict
+numpy
+opencv-python
+paho-mqtt>=2.1.0
+Pillow
+psutil
+PyQt5
+PyYAML
+torch
+ultralytics
+xlwt

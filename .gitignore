@@ -1,0 +1,71 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# Git / agent caches copied from local workspaces
+.git/
+.agents/
+.claude/
+.codex_tmp/
+
+# ESP-IDF build and local config
+**/build/
+**/managed_components/
+**/.espressif/
+sdkconfig
+sdkconfig.old
+**/sdkconfig
+**/sdkconfig.old
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Secrets and local runtime config
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+project.private.config.json
+**/project.private.config.json
+
+# Python
+__pycache__/
+**/__pycache__/
+.venv/
+venv/
+env/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+
+# Node / WeChat Mini Program generated deps
+node_modules/
+**/node_modules/
+miniprogram_npm/
+**/miniprogram_npm/
+
+# Training outputs and large generated artifacts
+runs/
+**/runs/
+weights/
+**/weights/
+*.pt
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.zip
+*.rar
+*.7z
+

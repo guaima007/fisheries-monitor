@@ -1,0 +1,106 @@
+<view class="page">
+  <view class="topbar">
+    <view>
+      <text class="eyebrow">FISHERY-001</text>
+      <text class="title">Aqua Monitor</text>
+    </view>
+    <view class="conn {{connectionClass}}" bindtap="reconnect">
+      <text>{{connectionText}}</text>
+    </view>
+  </view>
+
+  <view class="status-row">
+    <text>Updated {{lastUpdate}}</text>
+    <text>Uptime {{uptime}}</text>
+  </view>
+
+  <view class="grid">
+    <view class="card metric">
+      <text class="label">Water Temp</text>
+      <view class="value-row">
+        <text class="value">{{temperatureC}}</text>
+        <text class="unit">C</text>
+      </view>
+      <text class="hint">{{tempStatusText}}</text>
+    </view>
+
+    <view class="card metric">
+      <text class="label">Dissolved Oxygen</text>
+      <view class="value-row">
+        <text class="value">{{dissolvedOxygen}}</text>
+        <text class="unit">mg/L</text>
+      </view>
+      <text class="hint {{oxygenHintClass}}">{{oxygenHintText}}</text>
+    </view>
+
+    <view class="card metric">
+      <text class="label">Water Level</text>
+      <text class="state {{waterLevelClass}}">{{waterLevel}}</text>
+      <text class="hint">{{waterLevelHint}}</text>
+    </view>
+
+    <view class="card metric">
+      <text class="label">Run Mode</text>
+      <text class="state {{modeClass}}">{{modeText}}</text>
+      <text class="hint">Wi-Fi RSSI {{wifiRssi}}</text>
+    </view>
+  </view>
+
+  <view class="card control-card">
+    <view class="section-head">
+      <text class="section-title">Manual Control</text>
+      <text class="section-note">ESP32 safety rules still apply</text>
+    </view>
+
+    <view class="control-row">
+      <view>
+        <text class="control-name">Air Pump</text>
+        <text class="control-sub">{{airStatusText}}</text>
+      </view>
+      <switch checked="{{airOn}}" color="#15d3b5" bindchange="onAirSwitch" />
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="control-row">
+      <view>
+        <text class="control-name">Water Pump</text>
+        <text class="control-sub">{{waterStatusText}}</text>
+      </view>
+      <switch checked="{{waterOn}}" color="#33a3ff" bindchange="onWaterSwitch" />
+    </view>
+
+    <view class="mode-actions">
+      <button class="mode-btn {{autoModeClass}}" bindtap="setAutoMode">AUTO</button>
+      <button class="mode-btn {{manualModeClass}}" bindtap="setManualMode">MANUAL</button>
+    </view>
+  </view>
+
+  <view class="card alarm-card">
+    <view class="section-head">
+      <text class="section-title">Alarms</text>
+      <text class="section-note">{{sensorStatusText}}</text>
+    </view>
+    <view class="alarm-list">
+      <text class="tag {{oxygenTagClass}}">Oxygen {{oxygenTagText}}</text>
+      <text class="tag {{waterTagClass}}">Water {{waterTagText}}</text>
+      <text class="tag {{tempTagClass}}">Temp {{tempTagText}}</text>
+      <text class="tag {{sensorTagClass}}">ADS/DS {{sensorTagText}}</text>
+    </view>
+    <text class="log-line">Event: {{lastEvent}}</text>
+    <text class="log-line">ACK: {{lastAck}}</text>
+  </view>
+
+  <view class="card ai-card">
+    <view class="section-head">
+      <text class="section-title">AI Diagnosis</text>
+      <text class="section-note">QwenPaw via MQTT</text>
+    </view>
+    <text class="ai-text">{{lastAgentSummary}}</text>
+  </view>
+
+  <view class="card system-card">
+    <text>Heap {{freeHeap}}</text>
+    <text>PSRAM {{freePsram}}</text>
+  </view>
+</view>

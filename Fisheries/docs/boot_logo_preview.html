@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fisheries Boot Animation Preview</title>
+  <style>
+    :root {
+      --bg: #06111e;
+      --panel: #081a2c;
+      --cyan: #22c7f6;
+      --blue: #1e75a8;
+      --text: #f2f7ff;
+      --muted: #9cb1c7;
+      --green: #2de6b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #101418;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+    }
+
+    .screen {
+      position: relative;
+      width: 320px;
+      height: 240px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(34, 199, 246, 0.16), transparent 46%),
+        linear-gradient(180deg, #071522 0%, #06111e 58%, #040a12 100%);
+      color: var(--text);
+      border: 1px solid rgba(34, 199, 246, 0.45);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(34, 199, 246, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 199, 246, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+      animation: gridShift 2.8s linear infinite;
+    }
+
+    .scan {
+      position: absolute;
+      left: -30%;
+      top: 0;
+      width: 30%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(34, 199, 246, 0.22), transparent);
+      transform: skewX(-16deg);
+      animation: scanMove 2.1s ease-in-out infinite;
+    }
+
+    .logo-wrap {
+      position: absolute;
+      left: 17px;
+      top: 54px;
+      width: 286px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      animation: logoIn 760ms ease-out 180ms forwards;
+    }
+
+    .logo-glow {
+      position: absolute;
+      inset: 3px 10px;
+      border-radius: 10px;
+      background: rgba(34, 199, 246, 0.12);
+      filter: blur(12px);
+      animation: glowPulse 1.8s ease-in-out infinite;
+    }
+
+    .logo {
+      position: relative;
+      width: 286px;
+      max-height: 62px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(34, 199, 246, 0.38));
+    }
+
+    .title {
+      position: absolute;
+      left: 0;
+      top: 132px;
+      width: 100%;
+      text-align: center;
+      color: var(--green);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0;
+      opacity: 0;
+      animation: fadeUp 520ms ease-out 820ms forwards;
+    }
+
+    .subtitle {
+      position: absolute;
+      left: 0;
+      top: 158px;
+      width: 100%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0;
+      opacity: 0;
+      animation: fadeUp 520ms ease-out 980ms forwards;
+    }
+
+    .progress-shell {
+      position: absolute;
+      left: 42px;
+      top: 176px;
+      width: 236px;
+      height: 10px;
+      padding: 2px;
+      border: 1px solid rgba(34, 199, 246, 0.68);
+      border-radius: 8px;
+      background: rgba(8, 26, 44, 0.82);
+      opacity: 0;
+      animation: fadeUp 420ms ease-out 1160ms forwards;
+    }
+
+    .progress {
+      width: 0;
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 12px rgba(45, 230, 184, 0.65);
+      animation: loadBar 2.4s ease-in-out 1240ms forwards;
+    }
+
+    .status {
+      position: absolute;
+      left: 0;
+      top: 190px;
+      width: 100%;
+      text-align: center;
+      color: var(--cyan);
+      font-size: 11px;
+      letter-spacing: 0;
+      opacity: 0;
+      animation: fadeUp 420ms ease-out 1320ms forwards;
+    }
+
+    .boot-log {
+      position: absolute;
+      left: 24px;
+      top: 207px;
+      width: 272px;
+      height: 24px;
+      overflow: hidden;
+      border-left: 2px solid rgba(45, 230, 184, 0.75);
+      padding-left: 8px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 12px;
+      opacity: 0;
+      animation: fadeUp 360ms ease-out 1450ms forwards;
+    }
+
+    .boot-lines {
+      animation: logScroll 5.4s steps(6, end) 1450ms infinite;
+    }
+
+    .boot-line {
+      height: 12px;
+      white-space: nowrap;
+    }
+
+    .boot-line::before {
+      content: ">";
+      margin-right: 5px;
+      color: var(--green);
+    }
+
+    .ok {
+      color: var(--green);
+    }
+
+    .corner {
+      position: absolute;
+      width: 28px;
+      height: 18px;
+      border-color: rgba(34, 199, 246, 0.75);
+      opacity: 0;
+      animation: cornerIn 500ms ease-out 80ms forwards;
+    }
+
+    .tl {
+      left: 8px;
+      top: 8px;
+      border-left: 2px solid;
+      border-top: 2px solid;
+    }
+
+    .tr {
+      right: 8px;
+      top: 8px;
+      border-right: 2px solid;
+      border-top: 2px solid;
+    }
+
+    .bl {
+      left: 8px;
+      bottom: 8px;
+      border-left: 2px solid;
+      border-bottom: 2px solid;
+    }
+
+    .br {
+      right: 8px;
+      bottom: 8px;
+      border-right: 2px solid;
+      border-bottom: 2px solid;
+    }
+
+    .replay {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #06111e;
+      background: var(--cyan);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    @keyframes gridShift {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 24px 24px, 24px 24px; }
+    }
+
+    @keyframes scanMove {
+      0% { left: -38%; opacity: 0; }
+      18% { opacity: 1; }
+      62% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+
+    @keyframes logoIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.95; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cornerIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes loadBar {
+      0% { width: 0; }
+      42% { width: 52%; }
+      72% { width: 78%; }
+      100% { width: 100%; }
+    }
+
+    @keyframes logScroll {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-72px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen" aria-label="320 by 240 boot animation preview">
+    <div class="grid"></div>
+    <div class="scan"></div>
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <section class="logo-wrap">
+      <div class="logo-glow"></div>
+      <img class="logo" src="assets/competition_logo_286x62.png" alt="AI for Design competition logo" />
+    </section>
+
+    <div class="title">AQUA MONITOR</div>
+    <div class="subtitle">Fisheries AI terminal booting</div>
+    <div class="progress-shell"><div class="progress"></div></div>
+    <div class="status">INIT SENSOR · DISPLAY · MQTT</div>
+    <div class="boot-log">
+      <div class="boot-lines">
+        <div class="boot-line">LCD Init... <span class="ok">OK</span></div>
+        <div class="boot-line">Touch Init... <span class="ok">OK</span></div>
+        <div class="boot-line">ADS1115 Init... <span class="ok">OK</span></div>
+        <div class="boot-line">DS18B20 Init... <span class="ok">OK</span></div>
+        <div class="boot-line">MQTT Bridge Init...</div>
+        <div class="boot-line">Agent Link Init...</div>
+        <div class="boot-line">Safety Rules Load... <span class="ok">OK</span></div>
+        <div class="boot-line">Aqua Monitor Ready</div>
+      </div>
+    </div>
+  </main>
+
+  <button class="replay" onclick="location.reload()">Replay</button>
+</body>
+</html>

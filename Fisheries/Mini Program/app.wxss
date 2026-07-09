@@ -1,0 +1,11 @@
+page,
+view,
+text,
+button,
+switch {
+  box-sizing: border-box;
+}
+
+button {
+  padding: 0;
+}

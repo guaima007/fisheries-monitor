@@ -1,0 +1,9 @@
+path: E:/software_prj/esp_prj/dataset/fish3
+train: images/train
+val: images/val
+test: images/val
+
+names:
+  0: fish_black
+  1: fish_red_white
+  2: fish_yellow

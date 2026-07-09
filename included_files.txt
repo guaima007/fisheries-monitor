@@ -1,0 +1,165 @@
+﻿AGENTS.md
+CLAUDE.md
+code24_yolov8/config/configs.yaml
+code24_yolov8/config/traindata.yaml
+code24_yolov8/FISHERIES_INTEGRATION.md
+code24_yolov8/icon/background.jpg
+code24_yolov8/icon/dir.png
+code24_yolov8/icon/dirs.png
+code24_yolov8/icon/leibie.png
+code24_yolov8/icon/shexiangtou.png
+code24_yolov8/icon/shipinwenjian.png
+code24_yolov8/icon/suoyoumubiao.png
+code24_yolov8/icon/yongshi.png
+code24_yolov8/icon/zhixindu.png
+code24_yolov8/icon/zhutu2.png
+code24_yolov8/main.py
+code24_yolov8/predict.py
+code24_yolov8/prelabel_fish3.py
+code24_yolov8/requirements.txt
+code24_yolov8/SE_YOLOV8_TRAINING_GUIDE.txt
+code24_yolov8/train.py
+code24_yolov8/train_se.py
+code24_yolov8/UI/__init__.py
+code24_yolov8/UI/UI.py
+code24_yolov8/UI/UI.ui
+code24_yolov8/use_normal_model.ps1
+code24_yolov8/use_se_model.ps1
+code24_yolov8/utils/font_sync.py
+code24_yolov8/utils/parser.py
+code24_yolov8/utils/report.py
+code24_yolov8/utils/tools.py
+code24_yolov8/val.py
+code24_yolov8/val_se.py
+docs/edge_ai_camera_plan.md
+Fisheries/.clangd
+Fisheries/.gitignore
+Fisheries/cloud_adapter/.env.example
+Fisheries/cloud_adapter/aqua_agent_adapter.py
+Fisheries/cloud_adapter/models/README.md
+Fisheries/cloud_adapter/notify_gateway.py
+Fisheries/cloud_adapter/README.md
+Fisheries/cloud_adapter/requirements.txt
+Fisheries/cloud_adapter/start_vision_preview.ps1
+Fisheries/cloud_adapter/terminal_style.py
+Fisheries/cloud_adapter/test_dashscope.py
+Fisheries/cloud_adapter/vision_llm_adapter.py
+Fisheries/cloud_adapter/vision_stream_server.py
+Fisheries/cloud_adapter/voice_gateway.py
+Fisheries/cloud_adapter/web/call.html
+Fisheries/CMakeLists.txt
+Fisheries/components/ads1115_driver/CMakeLists.txt
+Fisheries/components/ads1115_driver/include/ads1115_driver.h
+Fisheries/components/ads1115_driver/src/ads1115_driver.c
+Fisheries/components/agent_bridge/CMakeLists.txt
+Fisheries/components/agent_bridge/idf_component.yml
+Fisheries/components/agent_bridge/include/agent_bridge.h
+Fisheries/components/agent_bridge/Kconfig
+Fisheries/components/agent_bridge/src/agent_bridge.c
+Fisheries/components/app_core/CMakeLists.txt
+Fisheries/components/app_core/include/app_core.h
+Fisheries/components/app_core/src/app_core.c
+Fisheries/components/display_port/CMakeLists.txt
+Fisheries/components/display_port/idf_component.yml
+Fisheries/components/display_port/include/display_port.h
+Fisheries/components/display_port/src/display_port.c
+Fisheries/components/ds18b20_sensor/CMakeLists.txt
+Fisheries/components/ds18b20_sensor/idf_component.yml
+Fisheries/components/ds18b20_sensor/include/ds18b20_sensor.h
+Fisheries/components/ds18b20_sensor/src/ds18b20_sensor.c
+Fisheries/components/mqtt_bridge/CMakeLists.txt
+Fisheries/components/mqtt_bridge/include/mqtt_bridge.h
+Fisheries/components/mqtt_bridge/Kconfig
+Fisheries/components/mqtt_bridge/src/mqtt_bridge.c
+Fisheries/components/relay_board/CMakeLists.txt
+Fisheries/components/relay_board/include/relay_board.h
+Fisheries/components/relay_board/src/relay_board.c
+Fisheries/components/ui/CMakeLists.txt
+Fisheries/components/ui/include/ui.h
+Fisheries/components/ui/src/ui.c
+Fisheries/components/voice_player/CMakeLists.txt
+Fisheries/components/voice_player/idf_component.yml
+Fisheries/components/voice_player/include/voice_player.h
+Fisheries/components/voice_player/src/voice_player.c
+Fisheries/components/waveshare_esp32_s3_touch_lcd_2_8_v2/board_devices.yaml
+Fisheries/components/waveshare_esp32_s3_touch_lcd_2_8_v2/board_info.yaml
+Fisheries/components/waveshare_esp32_s3_touch_lcd_2_8_v2/board_peripherals.yaml
+Fisheries/components/waveshare_esp32_s3_touch_lcd_2_8_v2/setup_device.c
+Fisheries/dependencies.lock
+Fisheries/docs/assets/competition_logo.bin
+Fisheries/docs/assets/competition_logo.png
+Fisheries/docs/assets/competition_logo_286x62.png
+Fisheries/docs/assets/make_boot_logo_asset.py
+Fisheries/docs/boot_logo_preview.html
+Fisheries/docs/competition_terminal_runbook.txt
+Fisheries/docs/edge_vision_openaiglasses_style_summary.md
+Fisheries/docs/openaiglasses_style_voice_route.md
+Fisheries/docs/system_flow_animated.html
+Fisheries/main/CMakeLists.txt
+Fisheries/main/idf_component.yml
+Fisheries/main/main.c
+Fisheries/Mini Program/.gitignore
+Fisheries/Mini Program/app.js
+Fisheries/Mini Program/app.json
+Fisheries/Mini Program/app.wxss
+Fisheries/Mini Program/image/alarm.png
+Fisheries/Mini Program/image/Hum.png
+Fisheries/Mini Program/image/LED.png
+Fisheries/Mini Program/image/Temp.png
+Fisheries/Mini Program/image/标志.png
+Fisheries/Mini Program/package.json
+Fisheries/Mini Program/package-lock.json
+Fisheries/Mini Program/pages/index/index.js
+Fisheries/Mini Program/pages/index/index.json
+Fisheries/Mini Program/pages/index/index.wxml
+Fisheries/Mini Program/pages/index/index.wxss
+Fisheries/Mini Program/project.config.json
+Fisheries/Mini Program/README.md
+Fisheries/Mini Program/scripts/patch-miniprogram-mqtt.js
+Fisheries/Mini Program/sitemap.json
+Fisheries/sdkconfig.defaults
+README_提交说明.md
+voice_node_custom_pcb/.clangd
+voice_node_custom_pcb/.gitignore
+voice_node_custom_pcb/build.ps1
+voice_node_custom_pcb/build_cmd.bat
+voice_node_custom_pcb/camera_bringup_profiles.md
+voice_node_custom_pcb/CMakeLists.txt
+voice_node_custom_pcb/components/fish_detect/CMakeLists.txt
+voice_node_custom_pcb/components/fish_detect/fish_detect.cpp
+voice_node_custom_pcb/components/fish_detect/fish_detect.hpp
+voice_node_custom_pcb/components/fish_detect/idf_component.yml
+voice_node_custom_pcb/components/fish_detect/Kconfig
+voice_node_custom_pcb/components/fish_detect/models/s3/espdet_pico_224_224_fish.espdl
+voice_node_custom_pcb/components/oled_display/CMakeLists.txt
+voice_node_custom_pcb/components/oled_display/include/oled_display.h
+voice_node_custom_pcb/components/oled_display/src/oled_display.c
+voice_node_custom_pcb/components/voice_mic/CMakeLists.txt
+voice_node_custom_pcb/components/voice_mic/include/voice_mic.h
+voice_node_custom_pcb/components/voice_mic/src/voice_mic.c
+voice_node_custom_pcb/components/voice_spk/CMakeLists.txt
+voice_node_custom_pcb/components/voice_spk/include/voice_spk.h
+voice_node_custom_pcb/components/voice_spk/src/voice_spk.c
+voice_node_custom_pcb/components/voice_ws/CMakeLists.txt
+voice_node_custom_pcb/components/voice_ws/include/voice_ws.h
+voice_node_custom_pcb/components/voice_ws/src/voice_ws.c
+voice_node_custom_pcb/dependencies.lock
+voice_node_custom_pcb/edge_vision_openaiglasses_style_summary.md
+voice_node_custom_pcb/main/CMakeLists.txt
+voice_node_custom_pcb/main/idf_component.yml
+voice_node_custom_pcb/main/Kconfig.projbuild
+voice_node_custom_pcb/main/main.c
+voice_node_custom_pcb/main/video_stream.c
+voice_node_custom_pcb/main/video_stream.h
+voice_node_custom_pcb/main/vision_model.cpp
+voice_node_custom_pcb/main/vision_model.h
+voice_node_custom_pcb/main/vision_node.c
+voice_node_custom_pcb/main/vision_node.h
+voice_node_custom_pcb/main/wake_detector.c
+voice_node_custom_pcb/main/wake_detector.h
+voice_node_custom_pcb/partitions_singleapp_8m.csv
+voice_node_custom_pcb/sdkconfig.defaults
+voice_node_custom_pcb/tools/espdl_fish/make_fish_presence_dataset.py
+voice_node_custom_pcb/tools/espdl_fish/README.md
+voice_node_custom_pcb/tools/set_camera_profile.ps1
+voice_node_custom_pcb/VISION_MODEL_V2.md

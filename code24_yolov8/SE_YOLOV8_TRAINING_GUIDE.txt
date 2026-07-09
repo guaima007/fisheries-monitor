@@ -1,0 +1,165 @@
+SE 注意力机制 YOLOv8 三鱼模型训练说明
+更新时间: 2026-07-07
+
+============================================================
+一、已经新增/使用的文件
+============================================================
+
+1. SE 模型结构配置:
+
+E:\software_prj\esp_prj\code24_yolov8\ultralytics\cfg\models\v8\det_self\yolov8s-attention-SE.yaml
+
+已固定:
+
+nc: 3
+scale: s
+
+类别:
+
+0 fish_black
+1 fish_red_white
+2 fish_yellow
+
+2. SE 注意力模块代码:
+
+E:\software_prj\esp_prj\code24_yolov8\ultralytics\nn\modules_self\attention\SE.py
+
+3. SE 训练脚本:
+
+E:\software_prj\esp_prj\code24_yolov8\train_se.py
+
+4. SE 验证脚本:
+
+E:\software_prj\esp_prj\code24_yolov8\val_se.py
+
+5. PyQt 展示界面切换到 SE 模型:
+
+E:\software_prj\esp_prj\code24_yolov8\use_se_model.ps1
+
+6. PyQt 展示界面切回普通模型:
+
+E:\software_prj\esp_prj\code24_yolov8\use_normal_model.ps1
+
+
+============================================================
+二、开始训练 SE-YOLOv8 模型
+============================================================
+
+打开 PowerShell:
+
+cd E:\software_prj\esp_prj\code24_yolov8
+D:\Python38\python.exe .\train_se.py
+
+训练逻辑:
+
+1. 使用 yolov8s-attention-SE.yaml 构建 SE-YOLOv8s。
+2. 加载 yolov8s.pt 预训练权重。
+3. 能匹配的普通 YOLOv8s 层会迁移权重。
+4. 新增 SE 注意力层从头训练。
+5. 使用 config\traindata.yaml 里的三鱼数据集。
+
+训练完成后，最佳模型会自动复制到:
+
+E:\software_prj\esp_prj\Fisheries\cloud_adapter\models\fish3_se_best.pt
+
+原始训练输出在:
+
+E:\software_prj\esp_prj\code24_yolov8\runs\train\fish3_yolov8s_se*\weights\best.pt
+
+如果同名目录已存在，Ultralytics 会自动生成:
+
+fish3_yolov8s_se2
+fish3_yolov8s_se3
+...
+
+
+============================================================
+三、验证 SE 模型
+============================================================
+
+训练结束后运行:
+
+cd E:\software_prj\esp_prj\code24_yolov8
+D:\Python38\python.exe .\val_se.py
+
+重点记录这几个指标:
+
+precision
+recall
+mAP50
+mAP50-95
+
+也要记录三类单独指标:
+
+fish_black
+fish_red_white
+fish_yellow
+
+
+============================================================
+四、和普通 YOLOv8s 模型做对比
+============================================================
+
+普通模型验证:
+
+cd E:\software_prj\esp_prj\code24_yolov8
+D:\Python38\python.exe .\val.py
+
+SE 模型验证:
+
+cd E:\software_prj\esp_prj\code24_yolov8
+D:\Python38\python.exe .\val_se.py
+
+比赛汇报时建议对比:
+
+1. mAP50 是否提高
+2. recall 是否提高
+3. 小目标/遮挡/反光场景是否更稳
+4. 推理速度是否下降
+
+注意:
+SE 注意力机制不保证每次指标都上涨。
+它是创新点，不是必然提升点。
+如果指标不如普通模型，比赛展示仍然用普通 fish3_best.pt，汇报里说明做了 SE 消融实验。
+
+
+============================================================
+五、让 PyQt 展示界面使用 SE 模型
+============================================================
+
+先确认 SE 模型存在:
+
+dir E:\software_prj\esp_prj\Fisheries\cloud_adapter\models\fish3_se_best.pt
+
+切换到 SE 模型:
+
+cd E:\software_prj\esp_prj\code24_yolov8
+.\use_se_model.ps1
+
+启动 PyQt:
+
+D:\Python38\python.exe .\main.py
+
+
+============================================================
+六、切回普通 YOLOv8s 模型
+============================================================
+
+cd E:\software_prj\esp_prj\code24_yolov8
+.\use_normal_model.ps1
+
+启动 PyQt:
+
+D:\Python38\python.exe .\main.py
+
+
+============================================================
+七、比赛讲解建议
+============================================================
+
+可以这样说:
+
+我们在基础 YOLOv8s 的 Neck/Head 特征融合位置加入 SE 通道注意力模块。
+SE 模块通过 Squeeze、Excitation、Scale 三步，对不同通道特征重新加权，使模型更关注鱼体颜色、边缘和纹理等关键通道。
+在三鱼识别任务中，我们将普通 YOLOv8s 和 SE-YOLOv8s 进行对比验证，用 mAP50、recall、误检率和实际鱼缸稳定性作为评估指标。
+

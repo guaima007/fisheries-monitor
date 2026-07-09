@@ -1,0 +1,293 @@
+Fisheries 比赛现场终端命令与一键脚本
+更新时间: 2026-07-08
+
+============================================================
+一、先记住最常用的两个脚本
+============================================================
+
+脚本目录:
+
+E:\software_prj\esp_prj\Fisheries\tools
+
+1. 一键开启比赛需要的 PC 端终端:
+
+cd E:\software_prj\esp_prj
+.\Fisheries\tools\start_competition_stack.ps1
+
+默认会打开 5 个 PowerShell 窗口:
+
+01 Agent MQTT
+02 Voice Gateway 8765
+03 Feishu Notify
+04 Vision Preview 8766/8888
+05 YOLO UI
+
+2. 换 WiFi / 换热点 / PC IP 变了时，一键更新配置:
+
+cd E:\software_prj\esp_prj
+.\Fisheries\tools\update_competition_wifi.ps1 -Ssid "你的WiFi名" -Password "你的WiFi密码"
+
+脚本会自动识别 PC 当前 IPv4，并更新:
+
+E:\software_prj\esp_prj\Fisheries\sdkconfig
+E:\software_prj\esp_prj\Fisheries\sdkconfig.defaults
+E:\software_prj\esp_prj\voice_node_custom_pcb\sdkconfig
+E:\software_prj\esp_prj\voice_node_custom_pcb\sdkconfig.defaults
+E:\software_prj\esp_prj\Fisheries\cloud_adapter\.env
+
+如果自动识别错了 PC IP，就手动指定:
+
+.\Fisheries\tools\update_competition_wifi.ps1 -Ssid "你的WiFi名" -Password "你的WiFi密码" -PcIp 192.168.10.101
+
+如果手机远程呼叫要走 HTTPS 公网隧道:
+
+.\Fisheries\tools\update_competition_wifi.ps1 -Ssid "你的WiFi名" -Password "你的WiFi密码" -TunnelBaseUrl "https://你的隧道域名"
+
+注意:
+改完 WiFi 或 PC IP 后，主控板和副板都要重新 build + flash。
+
+
+============================================================
+二、比赛现场推荐启动顺序
+============================================================
+
+1. PC 先连比赛 WiFi 或手机热点。
+
+ESP32-S3 只能连 2.4GHz WiFi。手机热点请确认兼容 2.4GHz。
+
+2. 一键更新 WiFi 和 PC IP:
+
+cd E:\software_prj\esp_prj
+.\Fisheries\tools\update_competition_wifi.ps1 -Ssid "比赛WiFi名" -Password "比赛WiFi密码"
+
+3. 重新烧录主控板:
+
+cd E:\software_prj\esp_prj\Fisheries
+. 'C:/Espressif/tools/Microsoft.v6.0.1.PowerShell_profile.ps1'
+idf.py build
+idf.py -p COMx flash monitor
+
+4. 重新烧录副板 voice_node_custom_pcb:
+
+cd E:\software_prj\esp_prj\voice_node_custom_pcb
+. 'C:/Espressif/tools/Microsoft.v6.0.1.PowerShell_profile.ps1'
+idf.py build
+idf.py -p COMx flash monitor
+
+5. 开启 PC 端全部服务:
+
+cd E:\software_prj\esp_prj
+.\Fisheries\tools\start_competition_stack.ps1
+
+6. 打开检查页面:
+
+语音呼叫页:
+http://<PC_IP>:8765/call/fishery-001
+
+视频预览页:
+http://<PC_IP>:8888/
+
+
+============================================================
+三、一键启动脚本的常用变体
+============================================================
+
+只开语音、Agent、通知，不开视觉:
+
+.\Fisheries\tools\start_competition_stack.ps1 -NoVision -NoYolo
+
+只看摄像头预览，不开 YOLO UI:
+
+.\Fisheries\tools\start_competition_stack.ps1 -NoYolo -OpenPreview
+
+不用 PyQt YOLO UI，改成浏览器 YOLO 备用方案:
+
+.\Fisheries\tools\start_competition_stack.ps1 -NoYolo -VisionAiBackend yolo -OpenPreview
+
+飞书 webhook 没配好时，不开通知终端:
+
+.\Fisheries\tools\start_competition_stack.ps1 -NoNotify
+
+
+============================================================
+四、手动启动命令，脚本失效时用
+============================================================
+
+终端 1: 主控板 Agent
+
+cd E:\software_prj\esp_prj\Fisheries\cloud_adapter
+D:\Python38\python.exe .\aqua_agent_adapter.py
+
+终端 2: 语音网关 + 手机呼叫页
+
+cd E:\software_prj\esp_prj\Fisheries\cloud_adapter
+D:\Python38\python.exe .\voice_gateway.py
+
+正常启动后会看到类似:
+
+WebSocket: ws://0.0.0.0:8765/audio
+phone page: http://0.0.0.0:8765/call/fishery-001
+phone ws: ws://0.0.0.0:8765/phone
+ASR mode: dashscope
+query mode: qwen-omni
+
+终端 3: 飞书通知网关
+
+cd E:\software_prj\esp_prj\Fisheries\cloud_adapter
+D:\Python38\python.exe .\notify_gateway.py
+
+如果 .env 里 FEISHU_WEBHOOK_URL 为空，它会 dry-run，只在终端打印通知内容。
+
+终端 4: 副板摄像头视频网关
+
+cd E:\software_prj\esp_prj\Fisheries\cloud_adapter
+.\start_vision_preview.ps1 -AiBackend off -NoBrowser
+
+终端 5: 三鱼 YOLO PyQt 展示界面
+
+cd E:\software_prj\esp_prj\code24_yolov8
+D:\Python38\python.exe .\main.py
+
+
+============================================================
+五、唤醒词和语音演示
+============================================================
+
+当前唤醒词:
+
+你好小智
+
+正确语音流程:
+
+1. 先说: 你好小智
+2. 12 秒内说指令，例如:
+
+现在水质状态怎么样？
+打开气泵
+关闭气泵
+为什么水泵没有打开？
+今天几月几日？
+
+副板日志应该能看到 WakeNet 检测成功。
+PC voice_gateway.py 日志应该能看到 external wake accepted 或后续 ASR 文本。
+
+如果 PC 端出现:
+
+WAKE WARN ignored without wake word
+
+说明没有先说唤醒词，或者唤醒后的 12 秒窗口已经过期。
+
+
+============================================================
+六、飞书机器人怎么配
+============================================================
+
+1. 飞书群里添加自定义机器人。
+2. 复制 webhook 地址。
+3. 如果机器人启用了签名校验，再复制 secret。
+4. 写入:
+
+E:\software_prj\esp_prj\Fisheries\cloud_adapter\.env
+
+需要填:
+
+FEISHU_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx
+FEISHU_WEBHOOK_SECRET=你的secret
+
+局域网演示时，CALL_PUBLIC_BASE_URL 可以留空。
+notify_gateway.py 会自动生成:
+
+http://<PC_IP>:8765/call/fishery-001
+
+公网 HTTPS 远程呼叫时，先开 Cloudflare Tunnel / ngrok / frp，再填:
+
+CALL_PUBLIC_BASE_URL=https://你的公网HTTPS域名
+
+手机浏览器要使用麦克风，正式远程呼叫必须是 HTTPS；同一 WiFi 下用 http://<PC_IP>:8765/call/fishery-001 也可以。
+
+
+============================================================
+七、换 WiFi 后到底改了什么
+============================================================
+
+主控板:
+
+CONFIG_AGENT_BRIDGE_WIFI_SSID
+CONFIG_AGENT_BRIDGE_WIFI_PASSWORD
+
+副板:
+
+CONFIG_VOICE_NODE_WIFI_SSID
+CONFIG_VOICE_NODE_WIFI_PASSWORD
+CONFIG_VOICE_NODE_GATEWAY_URI="ws://<PC_IP>:8765/audio"
+CONFIG_VIDEO_STREAM_URI="ws://<PC_IP>:8766/video"
+
+PC 端 .env:
+
+VOICE_GATEWAY_HOST=0.0.0.0
+VOICE_GATEWAY_PORT=8765
+VISION_PREVIEW_URL=http://<PC_IP>:8888/
+
+MQTT、DashScope、飞书密钥通常不用因为换 WiFi 而修改。
+
+
+============================================================
+八、常见故障快速处理
+============================================================
+
+1. voice_gateway.py 报端口占用 8765:
+
+Get-NetTCPConnection -LocalPort 8765 | Select-Object LocalAddress,LocalPort,State,OwningProcess
+Stop-Process -Id <OwningProcess> -Force
+
+2. 手机打开呼叫页提示 WebSocket failed:
+
+先确认手机和 PC 在同一 WiFi。
+手机不要打开 http://0.0.0.0:8765，必须打开:
+
+http://<PC_IP>:8765/call/fishery-001
+
+3. 手机点开始呼叫提示 getUserMedia 不存在:
+
+手机浏览器不允许非安全来源使用麦克风。
+同一 WiFi 用局域网 IP 通常可以；公网远程必须使用 HTTPS 隧道。
+
+4. 副板语音连不上 PC:
+
+确认副板固件里的:
+
+CONFIG_VOICE_NODE_GATEWAY_URI="ws://<PC_IP>:8765/audio"
+
+确认 PC 防火墙允许 Python 访问专用/公用网络。
+
+5. 副板视频没有画面:
+
+确认副板固件里的:
+
+CONFIG_VIDEO_STREAM_URI="ws://<PC_IP>:8766/video"
+
+确认视频终端已经启动:
+
+.\start_vision_preview.ps1 -AiBackend off -NoBrowser
+
+6. 语音能识别但喇叭不出声:
+
+看 PC 端是否有 omni downlink audio chunks。
+看副板是否有 downlink pcm chunk / i2s played chunk。
+如果没有 downlink，多半是 .env 里 query mode 或 DashScope Omni 配置问题。
+
+7. 8081 不要作为比赛默认端口:
+
+本项目现在默认:
+
+8765 语音/呼叫
+8766 视频 WebSocket
+8888 视频预览 HTTP
+8883 MQTT TLS
+
+
+============================================================
+九、比赛讲解一句话
+============================================================
+
+本系统采用主控板本地安全规则 + 副板语音/视觉感知 + PC 边缘 AI 网关架构。YOLO 只负责识别鱼类和数量并上报 MQTT，不直接控制继电器；气泵和水泵最终由 ESP32-S3 主控板 app_core 本地安全规则裁决，低水位和传感器异常时云端、语音、视觉都不能绕过保护。

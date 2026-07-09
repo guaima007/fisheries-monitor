@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>智慧渔养远程呼叫</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #09110f;
+      --panel: #101c18;
+      --panel-2: #162620;
+      --line: #264238;
+      --text: #eff8f4;
+      --muted: #9db5ab;
+      --accent: #32d095;
+      --danger: #ff6b66;
+      --warn: #f5c451;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(50, 208, 149, 0.12), transparent 34%),
+        var(--bg);
+      color: var(--text);
+    }
+    main {
+      width: min(680px, 100%);
+      margin: 0 auto;
+      padding: 24px 18px calc(28px + env(safe-area-inset-bottom));
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0 22px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+    .device {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.45);
+      flex: 0 0 auto;
+    }
+    .dot.online {
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(50, 208, 149, 0.5);
+    }
+    .dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 18px rgba(255, 107, 102, 0.45);
+    }
+    .status {
+      border: 1px solid var(--line);
+      background: rgba(16, 28, 24, 0.88);
+      padding: 16px;
+      border-radius: 8px;
+      display: grid;
+      gap: 8px;
+    }
+    .status strong {
+      font-size: 16px;
+    }
+    .status span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .meter {
+      height: 12px;
+      border-radius: 999px;
+      background: #07100d;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .meter > i {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #2f8cff, var(--accent));
+      transition: width 90ms linear;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px 12px;
+      min-height: 54px;
+      font: inherit;
+      font-weight: 680;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    button.primary {
+      border-color: rgba(50, 208, 149, 0.7);
+      background: #0f3529;
+    }
+    button.danger {
+      border-color: rgba(255, 107, 102, 0.65);
+      background: #351816;
+    }
+    button:disabled {
+      opacity: 0.46;
+    }
+    .log {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 32vh;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>智慧渔养远程呼叫</h1>
+        <div class="device" id="deviceText">fishery-001</div>
+      </div>
+      <i class="dot" id="statusDot"></i>
+    </header>
+
+    <section class="status">
+      <strong id="stateText">等待连接</strong>
+      <span id="detailText">请确保手机和运行 voice_gateway.py 的电脑在同一 Wi-Fi。</span>
+      <div class="meter"><i id="levelBar"></i></div>
+    </section>
+
+    <div class="controls">
+      <button class="primary" id="callBtn">开始呼叫</button>
+      <button id="muteBtn" disabled>静音</button>
+      <button class="danger" id="hangupBtn" disabled>挂断</button>
+      <button id="speakerBtn" disabled>播放测试</button>
+    </div>
+
+    <div class="log" id="log"></div>
+  </main>
+
+  <script>
+    const SEND_SAMPLE_RATE = 24000;
+    const RECV_SAMPLE_RATE = 16000;
+
+    const stateText = document.getElementById("stateText");
+    const detailText = document.getElementById("detailText");
+    const statusDot = document.getElementById("statusDot");
+    const callBtn = document.getElementById("callBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const hangupBtn = document.getElementById("hangupBtn");
+    const speakerBtn = document.getElementById("speakerBtn");
+    const levelBar = document.getElementById("levelBar");
+    const logEl = document.getElementById("log");
+    const deviceText = document.getElementById("deviceText");
+
+    const parts = location.pathname.split("/").filter(Boolean);
+    const deviceId = parts[1] || new URLSearchParams(location.search).get("device_id") || "fishery-001";
+    deviceText.textContent = deviceId;
+
+    let ws = null;
+    let audioCtx = null;
+    let source = null;
+    let processor = null;
+    let stream = null;
+    let muted = false;
+    let playAt = 0;
+
+    function setState(state, detail, mode) {
+      stateText.textContent = state;
+      detailText.textContent = detail;
+      statusDot.className = "dot" + (mode ? ` ${mode}` : "");
+    }
+
+    function log(line) {
+      const time = new Date().toLocaleTimeString();
+      logEl.textContent = `[${time}] ${line}\n` + logEl.textContent;
+    }
+
+    function makeWsUrl() {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      return `${protocol}//${location.host}/phone?device_id=${encodeURIComponent(deviceId)}`;
+    }
+
+    function floatToPcm16(samples) {
+      const out = new ArrayBuffer(samples.length * 2);
+      const view = new DataView(out);
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return out;
+    }
+
+    function downsample(input, inRate, outRate) {
+      if (outRate === inRate) return input;
+      const ratio = inRate / outRate;
+      const outLen = Math.max(1, Math.round(input.length / ratio));
+      const output = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const start = Math.floor(i * ratio);
+        const end = Math.min(input.length, Math.floor((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = start; j < end; j++) {
+          sum += input[j];
+          count++;
+        }
+        output[i] = count ? sum / count : input[Math.min(start, input.length - 1)];
+      }
+      return output;
+    }
+
+    function pcm16ToFloat32(data) {
+      const view = new DataView(data);
+      const len = Math.floor(data.byteLength / 2);
+      const out = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        out[i] = view.getInt16(i * 2, true) / 32768;
+      }
+      return out;
+    }
+
+    function playPcm16(data) {
+      if (!audioCtx || audioCtx.state === "closed") return;
+      const samples = pcm16ToFloat32(data);
+      if (!samples.length) return;
+      const buffer = audioCtx.createBuffer(1, samples.length, RECV_SAMPLE_RATE);
+      buffer.copyToChannel(samples, 0);
+      const node = audioCtx.createBufferSource();
+      node.buffer = buffer;
+      node.connect(audioCtx.destination);
+      const now = audioCtx.currentTime + 0.015;
+      playAt = Math.max(playAt, now);
+      node.start(playAt);
+      playAt += buffer.duration;
+    }
+
+    async function startCall() {
+      callBtn.disabled = true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const secureHint = window.isSecureContext
+          ? "当前浏览器不支持网页麦克风，请换 Safari/Chrome。"
+          : "当前是非 HTTPS 页面，手机浏览器不会开放麦克风。请用 HTTPS 隧道访问。";
+        throw new Error(secureHint);
+      }
+      setState("正在请求麦克风", "浏览器会弹出麦克风权限，请选择允许。", "");
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1
+        }
+      });
+
+      ws = new WebSocket(makeWsUrl());
+      ws.binaryType = "arraybuffer";
+      ws.onopen = () => {
+        setState("呼叫已连接", "正在和鱼缸端语音节点对讲。", "online");
+        muteBtn.disabled = false;
+        hangupBtn.disabled = false;
+        speakerBtn.disabled = false;
+        log("phone websocket connected");
+      };
+      ws.onclose = () => {
+        setState("呼叫已断开", "可以重新点击开始呼叫。", "offline");
+        stopCall(false);
+        log("phone websocket closed");
+      };
+      ws.onerror = () => {
+        setState("连接失败", "请检查电脑 IP、端口和防火墙。", "offline");
+      };
+      ws.onmessage = async (event) => {
+        if (typeof event.data === "string") {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "status") {
+              setState(msg.title || "呼叫状态", msg.detail || "", msg.ok ? "online" : "");
+            }
+            log(event.data);
+          } catch {
+            log(event.data);
+          }
+          return;
+        }
+        playPcm16(event.data);
+      };
+
+      source = audioCtx.createMediaStreamSource(stream);
+      processor = audioCtx.createScriptProcessor(1024, 1, 1);
+      processor.onaudioprocess = (event) => {
+        if (!ws || ws.readyState !== WebSocket.OPEN || muted) return;
+        const input = event.inputBuffer.getChannelData(0);
+        let peak = 0;
+        for (let i = 0; i < input.length; i++) peak = Math.max(peak, Math.abs(input[i]));
+        levelBar.style.width = `${Math.min(100, peak * 160)}%`;
+        const samples = downsample(input, audioCtx.sampleRate, SEND_SAMPLE_RATE);
+        ws.send(floatToPcm16(samples));
+      };
+      source.connect(processor);
+      processor.connect(audioCtx.destination);
+    }
+
+    function stopCall(closeSocket = true) {
+      if (processor) {
+        processor.disconnect();
+        processor = null;
+      }
+      if (source) {
+        source.disconnect();
+        source = null;
+      }
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      if (closeSocket && ws) {
+        ws.close();
+      }
+      ws = null;
+      callBtn.disabled = false;
+      muteBtn.disabled = true;
+      hangupBtn.disabled = true;
+      speakerBtn.disabled = true;
+      levelBar.style.width = "0%";
+    }
+
+    callBtn.addEventListener("click", () => {
+      startCall().catch(err => {
+        setState("呼叫启动失败", err.message || String(err), "offline");
+        log(`start failed: ${err.message || err}`);
+        stopCall();
+      });
+    });
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? "取消静音" : "静音";
+      levelBar.style.width = "0%";
+    });
+
+    hangupBtn.addEventListener("click", () => {
+      setState("呼叫已挂断", "可以重新点击开始呼叫。", "");
+      stopCall();
+    });
+
+    speakerBtn.addEventListener("click", async () => {
+      if (audioCtx) await audioCtx.resume();
+      setState("播放已启用", "如果鱼缸端说话，手机会播放声音。", "online");
+    });
+
+    setState("等待呼叫", "点击开始呼叫，和鱼缸端语音节点进行远程对讲。", "");
+  </script>
+</body>
+</html>

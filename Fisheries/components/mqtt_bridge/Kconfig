@@ -1,0 +1,30 @@
+menu "Fisheries MQTT Bridge"
+
+    config FISHERIES_MQTT_BROKER_URI
+        string "MQTT broker URI"
+        default ""
+        help
+            Broker URI, for example mqtts://xxxxx.emqxsl.com:8883 or mqtt://host:1883.
+
+    config FISHERIES_MQTT_USERNAME
+        string "MQTT username"
+        default ""
+
+    config FISHERIES_MQTT_PASSWORD
+        string "MQTT password"
+        default ""
+
+    config FISHERIES_MQTT_DEVICE_ID
+        string "MQTT device id"
+        default "fishery-001"
+
+    config FISHERIES_MQTT_TOPIC_PREFIX
+        string "MQTT topic prefix"
+        default "fisheries/fishery-001"
+
+    config FISHERIES_MQTT_STATE_PERIOD_MS
+        int "MQTT state publish period in ms"
+        default 1000
+        range 500 60000
+
+endmenu

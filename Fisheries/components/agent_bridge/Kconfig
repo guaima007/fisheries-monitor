@@ -1,0 +1,19 @@
+menu "Agent Bridge"
+
+config AGENT_BRIDGE_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+    help
+        Wi-Fi SSID used by the external QwenPaw agent bridge.
+
+config AGENT_BRIDGE_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+
+config AGENT_BRIDGE_AUTH_TOKEN
+    string "HTTP Bearer token"
+    default "fish-agent"
+    help
+        Token required in Authorization: Bearer <token>.
+
+endmenu

@@ -1,0 +1,579 @@
+menu "Custom PCB Edge Node"
+
+config VOICE_NODE_MINIMAL_BOOT_DIAG
+    bool "Minimal boot hardware diagnostic mode"
+    default n
+    help
+        Starts only NVS, the event loop, and the boot banner, then idles.
+        Wi-Fi, camera, microphone, speaker, and WebSocket are not initialized.
+        Use this to distinguish power hardware noise from periodic peripheral
+        load changes.
+
+config VISION_NODE_CAMERA_ONLY_DIAG
+    bool "Camera-only hardware diagnostic mode"
+    default n
+    help
+        Starts the OV camera capture path without Wi-Fi, MQTT, video WebSocket,
+        microphone, or speaker playback. Use after minimal boot is quiet to
+        determine whether camera power/timing load causes noise, reboot, or
+        corrupted frames.
+
+config VISION_NODE_ENABLE
+    bool "Enable local vision AI node"
+    default y
+    help
+        Enables DVP camera capture, local rule-based water-surface risk detection,
+        and MQTT publishing. This is the recommended competition path.
+
+config VISION_NODE_START_ON_BOOT
+    bool "Start camera monitor on boot"
+    default n
+    depends on VISION_NODE_ENABLE
+    help
+        When disabled, the board boots in voice-first mode and waits for a
+        voice-gateway monitor_control command before starting the camera and
+        video stream.
+
+config VISION_NODE_FAST_MODE
+    bool "Enable competition fast vision mode"
+    default y
+    help
+        Marks the firmware profile that uses 240 MHz CPU, performance build
+        settings, camera XCLK tuning, and split capture/stream/AI cadence.
+
+choice VISION_NODE_MODE
+    prompt "Vision competition mode"
+    default VISION_NODE_MODE_HIGH_RES_LLM
+
+config VISION_NODE_MODE_HIGH_RES_LLM
+    bool "High-res JPEG + cloud multimodal LLM"
+
+config VISION_NODE_MODE_LOCAL_RULE
+    bool "Local RGB565 rule detection fallback"
+
+endchoice
+
+config VISION_NODE_ENABLE_VOICE
+    bool "Enable INMP441 WebSocket voice route"
+    default n
+    help
+        Enables the OpenAIglasses-style voice route: INMP441 captures 16 kHz
+        PCM, the ESP32-S3 uploads it to Fisheries/cloud_adapter/voice_gateway.py
+        over WebSocket, and the PC gateway handles ASR, LLM, MQTT, and optional
+        TTS playback.
+
+config OLED_DISPLAY_ENABLE
+    bool "Enable 0.96 inch SSD1306 OLED status display"
+    default y
+    help
+        Enables the 128x64 SSD1306 OLED on the custom PCB I2C header. The
+        display shows the competition chip boot animation and voice/ASR/MQTT
+        command status pushed from voice_gateway.py.
+
+config OLED_DISPLAY_I2C_PORT
+    int "OLED I2C port"
+    default 0
+    depends on OLED_DISPLAY_ENABLE
+
+config OLED_DISPLAY_SDA_GPIO
+    int "OLED I2C SDA GPIO"
+    default 2
+    depends on OLED_DISPLAY_ENABLE
+    help
+        The latest custom PCB OLED header uses GPIO2 as SDA.
+
+config OLED_DISPLAY_SCL_GPIO
+    int "OLED I2C SCL GPIO"
+    default 1
+    depends on OLED_DISPLAY_ENABLE
+    help
+        The latest custom PCB OLED header uses GPIO1 as SCL.
+
+config OLED_DISPLAY_I2C_ADDR
+    hex "OLED I2C address"
+    default 0x3C
+    depends on OLED_DISPLAY_ENABLE
+
+config OLED_DISPLAY_I2C_HZ
+    int "OLED I2C clock speed"
+    default 400000
+    depends on OLED_DISPLAY_ENABLE
+
+config VOICE_NODE_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+    help
+        Wi-Fi network name used by the custom voice node.
+
+config VOICE_NODE_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+    help
+        Wi-Fi password. Leave empty for an open network.
+
+config VOICE_NODE_GATEWAY_URI
+    string "PC voice gateway WebSocket URI"
+    default "ws://192.168.1.10:8765/audio"
+    help
+        WebSocket URI for Fisheries/cloud_adapter/voice_gateway.py.
+
+config VOICE_NODE_ID
+    string "Voice node ID"
+    default "voice-node-custom-pcb"
+
+config VOICE_NODE_PROTOCOL_VERSION
+    int "Voice protocol version"
+    default 1
+
+config VOICE_NODE_SAMPLE_RATE
+    int "Microphone PCM sample rate"
+    default 16000
+
+config VOICE_NODE_PCM_CHUNK_MS
+    int "Microphone upload chunk duration in ms"
+    default 20
+
+config VOICE_NODE_WAKE_ENABLE
+    bool "Enable local WakeNet wake word gate"
+    default y
+    depends on VISION_NODE_ENABLE_VOICE
+    help
+        Uses ESP-SR WakeNet on the voice node. Microphone PCM is uploaded to
+        the PC gateway only after the local wake word is detected.
+
+config VOICE_NODE_WAKE_ACTIVE_MS
+    int "WakeNet active upload window in ms"
+    default 12000
+    depends on VOICE_NODE_WAKE_ENABLE
+    help
+        After WakeNet detects the wake word, microphone PCM is uploaded for
+        this many milliseconds. Use 10000-15000 ms for the demo.
+
+config VOICE_NODE_WAKE_MODEL_MATCH
+    string "WakeNet model name substring"
+    default "nihaoxiaozhi"
+    depends on VOICE_NODE_WAKE_ENABLE
+    help
+        Substring used to choose the WakeNet model from the ESP-SR model
+        partition. For the first demo, select a model for "你好小智".
+
+config VOICE_NODE_WAKE_FAIL_OPEN
+    bool "Upload continuously if WakeNet initialization fails"
+    default y
+    depends on VOICE_NODE_WAKE_ENABLE
+    help
+        Keeps the old always-upload behavior if the model partition is missing
+        or ESP-SR cannot initialize. Disable only after WakeNet is verified.
+
+config VOICE_NODE_SPK_ENABLE
+    bool "Enable speaker playback"
+    default y
+    help
+        Initialize the I2S speaker path and play downstream PCM from the PC
+        gateway. Disable this when the amplifier is not populated and the node
+        is used only for microphone upload and voice control.
+
+config VOICE_NODE_SPK_SAMPLE_RATE
+    int "Speaker PCM sample rate"
+    default 24000
+    depends on VOICE_NODE_SPK_ENABLE
+
+config VOICE_NODE_WS_SEND_TIMEOUT_MS
+    int "WebSocket send timeout in ms"
+    default 250
+
+config VOICE_NODE_WS_RECONNECT_MS
+    int "WebSocket reconnect timeout in ms"
+    default 2000
+
+config VOICE_NODE_SPK_QUEUE_BYTES
+    int "Speaker playback stream buffer size in bytes"
+    default 4096
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        24kHz/16-bit/mono audio is 48000 bytes/s. 4096 bytes buffers about 85 ms.
+        Keep this small for remote-call latency; Qwen-Omni streaming already
+        sends small chunks continuously.
+
+config VOICE_NODE_SPK_ENQUEUE_TIMEOUT_MS
+    int "Speaker PCM enqueue timeout in ms"
+    default 0
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        Keep this at 0 for low-latency call audio. If the speaker queue is
+        full, the newest packet may be dropped instead of blocking the
+        WebSocket event loop and increasing delay.
+
+config VOICE_NODE_SPK_ONLY_TEST
+    bool "Speaker-only debug mode"
+    default n
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        Debug mode for speaker bring-up. Wi-Fi, microphone, WebSocket, and
+        camera tasks are not started; firmware only initializes the speaker
+        output and plays the local boot test tone.
+
+config VOICE_NODE_SPK_USE_I2S0
+    bool "Use I2S0 for speaker TX debug"
+    default n
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        Temporarily use I2S0 for speaker TX. Enable only when microphone input
+        is disabled, because INMP441 normally uses I2S0 RX.
+
+config VOICE_NODE_SPK_STEREO_DUPLICATE
+    bool "Duplicate mono speaker PCM to stereo"
+    default y
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        Configures speaker output as 16-bit stereo and duplicates mono PCM into
+        both left and right slots. This avoids mono-slot compatibility issues in
+        the new ESP-IDF I2S driver and works with mono I2S amplifiers.
+
+config VOICE_NODE_SPK_WRITE_TIMEOUT_MS
+    int "Speaker I2S write timeout in ms"
+    default 250
+    depends on VOICE_NODE_SPK_ENABLE
+
+config VOICE_NODE_SPK_TEST_ON_BOOT
+    bool "Play speaker test tone on boot"
+    default n
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        Plays a short local tone after NS4168 I2S initialization. Use this to
+        verify speaker wiring before testing Qwen-Omni downstream audio.
+
+config VOICE_NODE_ECHO_SUPPRESS_MS
+    int "Mic upload suppression tail after speaker playback in ms"
+    default 800
+
+config VOICE_NODE_PLAYBACK_START_SUPPRESS_MS
+    int "Mic upload suppression window after gateway playback_start in ms"
+    default 20000
+    depends on VOICE_NODE_SPK_ENABLE
+    help
+        Qwen-Omni with web search can take several seconds before the first
+        audio chunk arrives. Keep microphone upload paused during this window
+        so upstream PCM does not congest the same WebSocket while downlink TTS
+        is being prepared.
+
+choice VOICE_NODE_MIC_SLOT
+    prompt "INMP441 slot"
+    default VOICE_NODE_MIC_SLOT_LEFT
+
+config VOICE_NODE_MIC_SLOT_LEFT
+    bool "Left"
+
+config VOICE_NODE_MIC_SLOT_RIGHT
+    bool "Right"
+
+endchoice
+
+config VOICE_NODE_MIC_SHIFT
+    int "INMP441 32-bit sample right shift to PCM16"
+    default 8
+    range 0 24
+
+config VOICE_NODE_MIC_GAIN_Q8
+    int "Microphone digital gain (Q8, 256 = 1x)"
+    default 4096
+    range 256 16384
+    help
+        Digital gain applied after INMP441 32-bit to PCM16 conversion.
+        Use 1024 for 4x gain, 4096 for 16x gain, 8192 for 32x gain.
+        Increase only if speech avg/peak remain low, and reduce it if
+        pcm peak frequently clips near 32767.
+
+menu "Vision Node"
+
+config VIDEO_STREAM_ENABLE
+    bool "Enable JPEG WebSocket video stream"
+    default y
+    help
+        Streams camera JPEG frames to the PC preview server. Enable this first
+        to verify camera wiring and collect real tank images before model work.
+
+config VIDEO_STREAM_SENSOR_JPEG
+    bool "Use camera sensor JPEG output"
+    default n
+    help
+        Keep this disabled during OV2640 bring-up. The camera captures YUV422
+        frames and the ESP32-S3 encodes them to JPEG before streaming, which is
+        slower but avoids the sensor JPEG SOI path that commonly reports
+        NO-SOI when DVP timing or wiring is marginal. Enable it only after
+        YUV422 capture is stable and the PCB pin map is confirmed.
+
+config VIDEO_STREAM_URI
+    string "Video stream WebSocket URI"
+    default "ws://192.168.1.10:8766/video"
+
+config VIDEO_STREAM_PERIOD_MS
+    int "Video frame period in ms"
+    default 100
+    range 50 5000
+
+config VIDEO_STREAM_EVERY_N
+    int "Stream every N captured frames"
+    default 2
+    range 1 30
+    help
+        Camera capture and AI can run faster than browser preview. With the
+        default 100 ms capture period and N=2, preview targets about 5 FPS.
+
+config VIDEO_JPEG_QUALITY_FAST
+    int "Software JPEG quality for software preview"
+    default 16
+    range 4 30
+    help
+        Lower values mean higher quality and larger frames. Use 14-16 for
+        competition preview, 20+ for slower networks.
+
+config VIDEO_RGB565_BIG_ENDIAN
+    bool "RGB565 framebuffer is big-endian"
+    default n
+    help
+        Controls how RGB565 frame bytes are interpreted by software JPEG
+        encoding and local color analysis. Disable this if red objects appear
+        green/blue in the uploaded preview.
+
+config VIDEO_STREAM_SEND_TIMEOUT_MS
+    int "Video WebSocket send timeout in ms"
+    default 300
+    range 50 5000
+
+config VIDEO_STREAM_RECONNECT_MS
+    int "Video WebSocket reconnect timeout in ms"
+    default 2000
+    range 500 30000
+
+config VISION_NODE_ID
+    string "Vision node id"
+    default "vision-node-custom-pcb"
+
+config VISION_NODE_MQTT_BROKER_URI
+    string "Vision MQTT broker URI"
+    default ""
+    help
+        Broker URI, for example mqtts://xxxxx.emqxsl.com:8883 or mqtt://host:1883.
+
+config VISION_NODE_MQTT_USERNAME
+    string "Vision MQTT username"
+    default ""
+
+config VISION_NODE_MQTT_PASSWORD
+    string "Vision MQTT password"
+    default ""
+
+config VISION_NODE_MQTT_TOPIC_PREFIX
+    string "Vision MQTT topic prefix"
+    default "fisheries/fishery-001"
+
+config VISION_NODE_MQTT_PERIOD_MS
+    int "Vision MQTT state publish period in ms"
+    default 5000
+    range 1000 60000
+
+config VISION_NODE_CAPTURE_PERIOD_MS
+    int "Camera capture period in ms"
+    default 200 if VISION_NODE_MODE_HIGH_RES_LLM
+    default 100
+    range 50 10000
+
+config VISION_AI_EVERY_N
+    int "Run AI/rule detection every N captured frames"
+    default 1
+    range 1 30
+
+config VISION_NODE_CAMERA_JPEG_QUALITY
+    int "Camera JPEG quality"
+    default 15 if VISION_NODE_MODE_HIGH_RES_LLM
+    default 20
+    range 4 30
+    help
+        Lower values mean higher quality and larger frames.
+
+choice VISION_NODE_FRAME_SIZE
+    prompt "Camera frame size"
+    default VISION_NODE_FRAME_SIZE_QVGA if VISION_NODE_MODE_HIGH_RES_LLM
+    default VISION_NODE_FRAME_SIZE_QQVGA
+
+config VISION_NODE_FRAME_SIZE_QQVGA
+    bool "QQVGA 160x120"
+
+config VISION_NODE_FRAME_SIZE_QVGA
+    bool "QVGA 320x240"
+
+config VISION_NODE_FRAME_SIZE_VGA
+    bool "VGA 640x480"
+
+config VISION_NODE_FRAME_SIZE_SVGA
+    bool "SVGA 800x600"
+
+endchoice
+
+config VISION_NODE_RISK_WATCH_SCORE
+    int "Risk score threshold for WATCH"
+    default 40
+    range 1 99
+
+config VISION_NODE_RISK_ALARM_SCORE
+    int "Risk score threshold for ALARM"
+    default 70
+    range 1 100
+
+config VISION_NODE_ROI_X0_PCT
+    int "ROI left percent"
+    default 8
+    range 0 95
+
+config VISION_NODE_ROI_X1_PCT
+    int "ROI right percent"
+    default 92
+    range 5 100
+
+config VISION_NODE_ROI_Y0_PCT
+    int "ROI top percent"
+    default 35
+    range 0 95
+
+config VISION_NODE_ROI_Y1_PCT
+    int "ROI bottom percent"
+    default 90
+    range 5 100
+
+menu "DVP Camera Pins"
+
+config VISION_NODE_CAMERA_XCLK_GPIO
+    int "Camera XCLK GPIO"
+    default 21
+    help
+        GPIO used to output camera XCLK. Set to -1 when the camera module has
+        its own oscillator and exposes no XCLK/MCLK/XVCLK input pin.
+
+config VISION_NODE_CAMERA_SIOD_GPIO
+    int "Camera SCCB SDA/SIOD GPIO"
+    default 1
+
+config VISION_NODE_CAMERA_SIOC_GPIO
+    int "Camera SCCB SCL/SIOC GPIO"
+    default 2
+
+config VISION_NODE_CAMERA_D0_GPIO
+    int "Camera D0/Y2 GPIO"
+    default 42
+
+config VISION_NODE_CAMERA_D1_GPIO
+    int "Camera D1/Y3 GPIO"
+    default 45
+
+config VISION_NODE_CAMERA_D2_GPIO
+    int "Camera D2/Y4 GPIO"
+    default 46
+
+config VISION_NODE_CAMERA_D3_GPIO
+    int "Camera D3/Y5 GPIO"
+    default 41
+
+config VISION_NODE_CAMERA_D4_GPIO
+    int "Camera D4/Y6 GPIO"
+    default 16
+
+config VISION_NODE_CAMERA_D5_GPIO
+    int "Camera D5/Y7 GPIO"
+    default 18
+
+config VISION_NODE_CAMERA_D6_GPIO
+    int "Camera D6/Y8 GPIO"
+    default 17
+
+config VISION_NODE_CAMERA_D7_GPIO
+    int "Camera D7/Y9 GPIO"
+    default 40
+
+config VISION_NODE_CAMERA_PCLK_GPIO
+    int "Camera PCLK GPIO"
+    default 15
+
+config VISION_NODE_CAMERA_VSYNC_GPIO
+    int "Camera VSYNC GPIO"
+    default 38
+
+config VISION_NODE_CAMERA_HREF_GPIO
+    int "Camera HREF/HSYNC GPIO"
+    default 39
+    help
+        Required DVP line-valid signal. Change this if the PCB routes HREF elsewhere.
+
+config VISION_NODE_CAMERA_PWDN_GPIO
+    int "Camera PWDN GPIO (-1 if not connected)"
+    default 47
+
+config VISION_NODE_CAMERA_RESET_GPIO
+    int "Camera RESET GPIO (-1 if not connected)"
+    default -1
+
+config VISION_NODE_CAMERA_XCLK_HZ
+    int "Camera XCLK frequency"
+    default 6000000 if VISION_NODE_MODE_HIGH_RES_LLM
+    default 20000000
+    range 6000000 24000000
+    help
+        Sensor input clock frequency. If XCLK GPIO is -1, set this to the
+        onboard oscillator frequency of the camera module, commonly 24000000
+        for OV5640 boards. Use 6000000 for OV2640 signal bring-up when NO-SOI
+        appears or XCLK/PCLK waveforms look marginal.
+
+config VISION_NODE_CAMERA_PCLK_DIV
+    int "Camera PCLK divider override"
+    default 31 if VISION_NODE_MODE_HIGH_RES_LLM
+    default 8
+    range 2 31
+    help
+        Lower values increase camera pixel clock and frame rate, but may cause
+        corrupted frames or capture timeout. Use 31 for bring-up if NO-SOI
+        appears, then try 12, 8, and 4 after the JPEG stream is stable.
+
+config VISION_NODE_CAMERA_PCLK_INVERT
+    bool "Use alternate OV2640 PCLK sampling edge"
+    default n
+    help
+        Toggle the OV2640 COM10_PCLK_EDGE bit. Enable this if the camera is
+        detected but frames are corrupted, striped, or repeatedly report
+        NO-SOI during JPEG decode.
+
+config VISION_NODE_CAMERA_BRIGHTNESS
+    int "Camera brightness"
+    default 0
+    range -2 2
+
+config VISION_NODE_CAMERA_CONTRAST
+    int "Camera contrast"
+    default 1
+    range -2 2
+
+config VISION_NODE_CAMERA_SATURATION
+    int "Camera saturation"
+    default 0
+    range -2 2
+
+config VISION_NODE_CAMERA_AWB
+    bool "Enable auto white balance"
+    default y
+
+config VISION_NODE_CAMERA_AEC
+    bool "Enable auto exposure"
+    default y
+
+config VISION_NODE_CAMERA_VFLIP
+    bool "Vertical flip"
+    default n
+
+config VISION_NODE_CAMERA_HMIRROR
+    bool "Horizontal mirror"
+    default n
+
+endmenu
+
+endmenu
+
+endmenu

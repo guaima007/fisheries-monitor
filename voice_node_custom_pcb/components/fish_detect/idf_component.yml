@@ -1,0 +1,6 @@
+version: "0.1.0"
+license: "MIT"
+description: ESP-DL fish presence detector for Fisheries.
+dependencies:
+  espressif/esp-dl:
+    version: "^3.1.3"
